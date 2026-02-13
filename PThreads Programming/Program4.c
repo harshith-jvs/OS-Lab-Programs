@@ -1,4 +1,4 @@
-// Program 4: Concurrent threads (correct)
+// Program 4: Concurrent threads
 
 #include <pthread.h>
 #include <stdio.h>
@@ -24,8 +24,8 @@ int main()
 void *runner(void *param)
 {
     long upper = *(long *)param;
-    long sum = 0;
     int i;
+    long sum = 0;
 
     for (i = 1; i <= upper; i++)
         sum += i;
