@@ -1,72 +1,55 @@
 #include <stdio.h>
 
 int main() {
-
-    int n, i, time = 0, done;
-    int bt[10], rem_bt[10], wt[10], tat[10];
-    int id[10];
-    int ts;
+    int n, i, ts, time = 0, done;
+    int bt[10], rem[10], wt[10], tat[10];
     float total_wt = 0, total_tat = 0;
 
+    // Input
     printf("Number of Processes: ");
     scanf("%d", &n);
 
-    printf("Enter Process ID and Burst Time:\n");
-    for(i = 0; i < n; i++) {
-        scanf("%d %d", &id[i], &bt[i]);
-        rem_bt[i] = bt[i];
+    for (i = 0; i < n; i++) {
+        printf("Enter BT for P%d: ", i+1);
+        scanf("%d", &bt[i]);
+        rem[i] = bt[i];        // rem = remaining burst time
+        wt[i]  = 0;            // initialize waiting time
     }
 
     printf("Enter Time Slice: ");
     scanf("%d", &ts);
 
-    if(ts <= 0) {
-        printf("Time slice must be > 0\n");
-        return 0;
-    }
-
-    printf("\nExecution Order:\n");
-
+    // Round Robin Loop
     do {
-        done = 1;
+        done = 1;              // assume all finished
+        for (i = 0; i < n; i++) {
+            if (rem[i] > 0) {
+                done = 0;      // not finished yet
 
-        for(i = 0; i < n; i++) {
-
-            if(rem_bt[i] > 0) {
-                done = 0;
-
-                if(rem_bt[i] > ts) {
-                    printf("P%d runs for %d units\n", id[i], ts);
-                    time += ts;
-                    rem_bt[i] -= ts;
-                }
-                else {
-                    printf("P%d runs for %d units\n", id[i], rem_bt[i]);
-                    time += rem_bt[i];
-                    wt[i] = time - bt[i];
-                    rem_bt[i] = 0;
+                if (rem[i] > ts) {
+                    time    += ts;
+                    rem[i]  -= ts;       // run for one time slice
+                } else {
+                    time    += rem[i];
+                    rem[i]   = 0;        // process finishes
+                    wt[i]    = time - bt[i];   // WT = finish time - burst time
                 }
             }
         }
+    } while (!done);           // keep going until all done
 
-    } while(!done);
-
-    printf("\nProcess  BT  WT  TAT\n");
-    printf("--------------------------\n");
-
-    for(i = 0; i < n; i++) {
-        tat[i] = bt[i] + wt[i];
-
-        printf("P%d\t%d\t%d\t%d\n",
-               id[i], bt[i], wt[i], tat[i]);
-
-        total_wt += wt[i];
+    // Output
+    printf("\nP\tBT\tWT\tTAT\n");
+    printf("------------------------\n");
+    for (i = 0; i < n; i++) {
+        tat[i]    = bt[i] + wt[i];
+        total_wt  += wt[i];
         total_tat += tat[i];
+        printf("P%d\t%d\t%d\t%d\n", i+1, bt[i], wt[i], tat[i]);
     }
-
-    printf("--------------------------\n");
-    printf("Average WT  = %.2f\n", total_wt/n);
-    printf("Average TAT = %.2f\n", total_tat/n);
+    printf("------------------------\n");
+    printf("Average WT  = %.2f\n", total_wt / n);
+    printf("Average TAT = %.2f\n", total_tat / n);
 
     return 0;
 }
